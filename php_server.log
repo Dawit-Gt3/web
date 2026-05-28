@@ -1,0 +1,10 @@
+[Thu May 28 15:12:27 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Thu May 28 15:12:29 2026] [::1]:36998 Accepted
+[Thu May 28 15:12:29 2026] [::1]:36998 [200]: HEAD /index.php
+[Thu May 28 15:12:29 2026] [::1]:36998 Closing
+[Thu May 28 15:13:43 2026] [::1]:49004 Accepted
+[Thu May 28 15:13:43 2026] [::1]:49004 [200]: GET /index.php
+[Thu May 28 15:13:43 2026] [::1]:49004 Closing
+[Thu May 28 15:14:34 2026] [::1]:44320 Accepted
+[Thu May 28 15:14:34 2026] [::1]:44320 [200]: GET /index.php
+[Thu May 28 15:14:34 2026] [::1]:44320 Closing
