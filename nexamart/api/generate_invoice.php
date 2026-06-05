@@ -24,6 +24,7 @@ $stmt->execute([$order_id]);
 $items = $stmt->fetchAll();
 
 $pdf = new FPDF();
+define('FPDF_FONTPATH', '../includes/font/');
 $pdf->AddPage();
 $pdf->SetFont('Arial', 'B', 20);
 $pdf->Cell(0, 10, 'NexaMart Invoice', 0, 1, 'C');
