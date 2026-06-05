@@ -12,7 +12,7 @@ if (!$p) exit('Product not found');
 <?php
 $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
 $img_stmt->execute([$p['id']]);
-$p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+$p_img = getImageUrl($img_stmt->fetchColumn());
 ?>
 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
     <img src="<?php echo $p_img; ?>" style="width:100%; border-radius:15px;">

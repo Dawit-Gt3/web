@@ -49,7 +49,7 @@ $wishlist = $stmt->fetchAll();
                 <?php foreach ($wishlist as $p):
                     $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
                     $img_stmt->execute([$p['id']]);
-                    $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+                    $p_img = getImageUrl($img_stmt->fetchColumn());
                 ?>
                     <div class="product-card glass" data-aos="fade-up">
                         <img src="<?php echo $p_img; ?>" style="width:100%; border-radius:15px; margin-bottom:15px;">

@@ -5,8 +5,9 @@ require_once '../includes/functions.php';
 requireAdmin();
 
 // Handle deletion
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_product'])) {
+    if (!verifyCSRFToken($_POST['csrf_token'] ?? '')) die("CSRF Failed");
+    $id = (int)$_POST['product_id'];
 
     // Fetch images to delete from disk
     $stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ?");
@@ -89,7 +90,7 @@ $products = $pdo->query("SELECT p.*, c.name as category_name FROM products p LEF
                                     $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
                                     $img_stmt->execute([$p['id']]);
                                     $p_img = $img_stmt->fetchColumn();
-                                    $display_img = $p_img ? '../'.$p_img : '../assets/images/no-image.png';
+                                    $display_img = getImageUrl($p_img, '../');
                                 ?>
                                 <td><img src="<?php echo $display_img; ?>" style="width:50px; border-radius:5px;"></td>
                                 <td><?php echo $p['name']; ?></td>
@@ -98,7 +99,11 @@ $products = $pdo->query("SELECT p.*, c.name as category_name FROM products p LEF
                                 <td><span class="badge" style="background:var(--success); padding:5px 10px;"><?php echo $p['sku']; ?></span></td>
                                 <td>
                                     <a href="edit_product.php?id=<?php echo $p['id']; ?>" style="color:var(--info); margin-right:15px;"><i class="fas fa-edit"></i></a>
-                                    <a href="?delete=<?php echo $p['id']; ?>" onclick="return confirm('Delete?')" style="color:var(--danger);"><i class="fas fa-trash"></i></a>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this product?');">
+                                        <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
+                                        <input type="hidden" name="product_id" value="<?php echo $p['id']; ?>">
+                                        <button type="submit" name="delete_product" style="background:none; border:none; color:var(--danger); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

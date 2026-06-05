@@ -37,35 +37,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $address = sanitize($_POST['address']);
     $payment_method = sanitize($_POST['payment_method']);
 
-    // Create Order
-    $stmt = $pdo->prepare("INSERT INTO orders (user_id, total_amount, discount_amount, final_amount, status, payment_method, payment_status, shipping_address) VALUES (?, ?, 0, ?, 'processing', ?, 'paid', ?)");
-    $stmt->execute([$user_id, $subtotal, $total, $payment_method, $address]);
-    $order_id = $pdo->lastInsertId();
+    $pdo->beginTransaction();
+    try {
+        // Create Order
+        $stmt = $pdo->prepare("INSERT INTO orders (user_id, total_amount, discount_amount, final_amount, status, payment_method, payment_status, shipping_address) VALUES (?, ?, 0, ?, 'processing', ?, 'paid', ?)");
+        $stmt->execute([$user_id, $subtotal, $total, $payment_method, $address]);
+        $order_id = $pdo->lastInsertId();
 
-    // Add Items
-    foreach ($cart_items as $item) {
-        $price = $item['discount_price'] ?: $item['price'];
-        $price += $item['additional_price'];
+        // Add Items
+        foreach ($cart_items as $item) {
+            $price = $item['discount_price'] ?: $item['price'];
+            $price += $item['additional_price'];
 
-        $stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, variant_id, quantity, price) VALUES (?, ?, ?, ?, ?)");
-        $stmt->execute([$order_id, $item['product_id'], $item['variant_id'], $item['quantity'], $price]);
+            $stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, variant_id, quantity, price) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$order_id, $item['product_id'], $item['variant_id'], $item['quantity'], $price]);
 
-        // Update Stock (basic)
-        if ($item['variant_id']) {
-            $stmt = $pdo->prepare("UPDATE product_variants SET stock_quantity = stock_quantity - ? WHERE id = ?");
-            $stmt->execute([$item['quantity'], $item['variant_id']]);
+            // Update Stock (basic)
+            if ($item['variant_id']) {
+                $stmt = $pdo->prepare("UPDATE product_variants SET stock_quantity = stock_quantity - ? WHERE id = ?");
+                $stmt->execute([$item['quantity'], $item['variant_id']]);
+            }
         }
+
+        // Add Loyalty Points
+        addLoyaltyPoints($user_id, $total, "Points earned from Order #$order_id");
+
+        // Clear Cart
+        $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
+        $stmt->execute([$user_id]);
+
+        $pdo->commit();
+        setFlash('success', 'Order placed successfully!');
+        redirect('order_confirmation.php?id=' . $order_id);
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        $error = "Order failed: " . $e->getMessage();
     }
-
-    // Add Loyalty Points
-    addLoyaltyPoints($user_id, $total, "Points earned from Order #$order_id");
-
-    // Clear Cart
-    $stmt = $pdo->prepare("DELETE FROM cart WHERE user_id = ?");
-    $stmt->execute([$user_id]);
-
-    setFlash('success', 'Order placed successfully!');
-    redirect('order_confirmation.php?id=' . $order_id);
 }
 ?>
 <!DOCTYPE html>

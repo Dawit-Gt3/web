@@ -97,7 +97,7 @@ $total = $subtotal + $tax;
                                 $price += $item['additional_price'];
                                 $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
                                 $img_stmt->execute([$item['product_id']]);
-                                $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+                                $p_img = getImageUrl($img_stmt->fetchColumn());
                             ?>
                                 <tr>
                                     <td>

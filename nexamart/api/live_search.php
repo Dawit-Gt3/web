@@ -12,7 +12,9 @@ $results = $stmt->fetchAll();
 foreach ($results as $r) {
     $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
     $img_stmt->execute([$r['id']]);
-    $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+    $p_img = getImageUrl($img_stmt->fetchColumn());
+    // Fix relative path if needed, but since it's called from index.php usually it's fine.
+    // However, if called directly from api/ it might need ../
     echo "
     <a href='product.php?id={$r['id']}' class='search-item'>
         <img src='{$p_img}' width='40'>

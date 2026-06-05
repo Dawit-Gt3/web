@@ -12,9 +12,10 @@ $stmt = $pdo->query("
 ");
 $orders = $stmt->fetchAll();
 
-if (isset($_GET['status']) && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
-    $status = sanitize($_GET['status']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+    if (!verifyCSRFToken($_POST['csrf_token'] ?? '')) die("CSRF Failed");
+    $id = (int)$_POST['order_id'];
+    $status = sanitize($_POST['status']);
     $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
     $stmt->execute([$status, $id]);
     setFlash('success', 'Order status updated');
@@ -70,12 +71,17 @@ if (isset($_GET['status']) && isset($_GET['id'])) {
                                 <td><?php echo $o['user_name']; ?></td>
                                 <td><?php echo formatPrice($o['final_amount']); ?></td>
                                 <td>
-                                    <select onchange="window.location.href='?id=<?php echo $o['id']; ?>&status='+this.value" class="status-select">
-                                        <option value="pending" <?php echo $o['status']=='pending'?'selected':''; ?>>Pending</option>
-                                        <option value="processing" <?php echo $o['status']=='processing'?'selected':''; ?>>Processing</option>
-                                        <option value="shipped" <?php echo $o['status']=='shipped'?'selected':''; ?>>Shipped</option>
-                                        <option value="delivered" <?php echo $o['status']=='delivered'?'selected':''; ?>>Delivered</option>
-                                    </select>
+                                    <form method="POST" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
+                                        <input type="hidden" name="order_id" value="<?php echo $o['id']; ?>">
+                                        <select name="status" onchange="this.form.submit()" class="status-select">
+                                            <option value="pending" <?php echo $o['status']=='pending'?'selected':''; ?>>Pending</option>
+                                            <option value="processing" <?php echo $o['status']=='processing'?'selected':''; ?>>Processing</option>
+                                            <option value="shipped" <?php echo $o['status']=='shipped'?'selected':''; ?>>Shipped</option>
+                                            <option value="delivered" <?php echo $o['status']=='delivered'?'selected':''; ?>>Delivered</option>
+                                        </select>
+                                        <input type="hidden" name="update_status" value="1">
+                                    </form>
                                 </td>
                                 <td><?php echo date('M d, Y', strtotime($o['created_at'])); ?></td>
                                 <td><a href="../api/generate_invoice.php?id=<?php echo $o['id']; ?>" style="color:var(--primary);"><i class="fas fa-download"></i></a></td>

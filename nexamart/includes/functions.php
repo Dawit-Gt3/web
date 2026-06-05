@@ -62,6 +62,16 @@ function formatPrice($price) {
     return '$' . number_format($price, 2);
 }
 
+function getImageUrl($path, $prefix = '') {
+    if (empty($path)) {
+        return $prefix . 'assets/images/no-image.png';
+    }
+    if (strpos($path, 'http') === 0) {
+        return $path;
+    }
+    return $prefix . $path;
+}
+
 /**
  * Loyalty Points Logic
  */

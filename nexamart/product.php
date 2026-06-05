@@ -59,6 +59,10 @@ $recommendations = $stmt->fetchAll();
             gap: 50px;
             margin-top: 30px;
         }
+        @media (max-width: 768px) {
+            .product-grid { grid-template-columns: 1fr; gap: 30px; }
+            .product-info h1 { font-size: 1.8rem; }
+        }
         .product-gallery .main-img {
             width: 100%;
             border-radius: 20px;
@@ -131,10 +135,10 @@ $recommendations = $stmt->fetchAll();
     <div class="container">
         <div class="product-grid">
             <div class="product-gallery" data-aos="fade-right">
-                <img src="<?php echo !empty($images) ? $images[0]['image_url'] : 'assets/images/no-image.png'; ?>" id="main-product-img" class="main-img" alt="<?php echo $product['name']; ?>">
+                <img src="<?php echo !empty($images) ? getImageUrl($images[0]['image_url']) : 'assets/images/no-image.png'; ?>" id="main-product-img" class="main-img" alt="<?php echo $product['name']; ?>">
                 <div class="thumb-grid">
                     <?php foreach ($images as $img): ?>
-                        <img src="<?php echo $img['image_url']; ?>" onclick="document.getElementById('main-product-img').src=this.src">
+                        <img src="<?php echo getImageUrl($img['image_url']); ?>" onclick="document.getElementById('main-product-img').src=this.src">
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -214,11 +218,15 @@ $recommendations = $stmt->fetchAll();
 
         <div style="margin-top: 80px;">
             <h2>You May Also Like</h2>
-            <div class="recommendations-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:20px;">
+            <div class="recommendations-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:20px; margin-top:20px;">
                 <!-- Product Card Placeholder -->
-                <?php foreach ($recommendations as $rec): ?>
+                <?php foreach ($recommendations as $rec):
+                    $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
+                    $img_stmt->execute([$rec['id']]);
+                    $rec_img = getImageUrl($img_stmt->fetchColumn());
+                ?>
                     <div class="product-card glass" style="padding:15px; border-radius:15px;">
-                        <img src="images/products/<?php echo $rec['sku']; ?>_1.jpg" style="width:100%; border-radius:10px; margin-bottom:10px;">
+                        <img src="<?php echo $rec_img; ?>" style="width:100%; border-radius:10px; margin-bottom:10px; height:150px; object-fit:cover;">
                         <h4><?php echo $rec['name']; ?></h4>
                         <p class="text-primary"><?php echo formatPrice($rec['price']); ?></p>
                         <a href="product.php?id=<?php echo $rec['id']; ?>" class="btn-view" style="display:block; text-align:center; margin-top:10px; color:var(--primary); text-decoration:none;">View Product</a>

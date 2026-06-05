@@ -44,12 +44,20 @@ $categories = $pdo->query("SELECT * FROM categories LIMIT 6")->fetchAll();
         .section-title { text-align: center; margin: 80px 0 40px; }
         .section-title h2 { font-size: 2.5rem; }
 
-        .cat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
         .cat-card { text-align: center; padding: 20px; border-radius: 20px; transition: 0.3s; text-decoration: none; color: var(--text-main); }
         .cat-card:hover { transform: translateY(-10px); background: var(--primary); color: white; }
         .cat-card i { font-size: 2.5rem; margin-bottom: 15px; display: block; }
 
-        .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; }
+
+        @media (max-width: 768px) {
+            .hero { height: auto; padding: 50px 20px; border-radius: 20px; }
+            .hero-content { padding-left: 0; text-align: center; }
+            .hero-content h1 { font-size: 2.5rem; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+            .cat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
     </style>
 </head>
 <body>
@@ -86,7 +94,7 @@ $categories = $pdo->query("SELECT * FROM categories LIMIT 6")->fetchAll();
                 <?php foreach ($featured as $p):
                     $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
                     $img_stmt->execute([$p['id']]);
-                    $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+                    $p_img = getImageUrl($img_stmt->fetchColumn());
                 ?>
                     <div class="product-card glass" data-aos="fade-up">
                         <div style="position:relative;">
