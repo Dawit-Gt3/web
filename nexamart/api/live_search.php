@@ -10,9 +10,12 @@ $stmt->execute(["%$q%"]);
 $results = $stmt->fetchAll();
 
 foreach ($results as $r) {
+    $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
+    $img_stmt->execute([$r['id']]);
+    $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
     echo "
     <a href='product.php?id={$r['id']}' class='search-item'>
-        <img src='images/products/{$r['sku']}_1.jpg' width='40'>
+        <img src='{$p_img}' width='40'>
         <div>
             <p>{$r['name']}</p>
             <small>".formatPrice($r['price'])."</small>

@@ -7,8 +7,25 @@ requireAdmin();
 // Handle deletion
 if (isset($_GET['delete'])) {
     $id = (int)$_GET['delete'];
+
+    // Fetch images to delete from disk
+    $stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ?");
+    $stmt->execute([$id]);
+    $images = $stmt->fetchAll();
+
+    foreach ($images as $img) {
+        $filePath = '../' . $img['image_url'];
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+    }
+
+    // Deleting product will cascade delete images in DB (if foreign key is set correctly)
+    // Or we manually delete them if unsure about cascade
+    $pdo->prepare("DELETE FROM product_images WHERE product_id = ?")->execute([$id]);
     $pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
-    setFlash('success', 'Product deleted');
+
+    setFlash('success', 'Product and its images deleted');
     redirect('admin/products.php');
 }
 
@@ -68,7 +85,13 @@ $products = $pdo->query("SELECT p.*, c.name as category_name FROM products p LEF
                     <tbody>
                         <?php foreach ($products as $p): ?>
                             <tr>
-                                <td><img src="../images/products/<?php echo $p['sku']; ?>_1.jpg" style="width:50px; border-radius:5px;"></td>
+                                <?php
+                                    $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
+                                    $img_stmt->execute([$p['id']]);
+                                    $p_img = $img_stmt->fetchColumn();
+                                    $display_img = $p_img ? '../'.$p_img : '../assets/images/no-image.png';
+                                ?>
+                                <td><img src="<?php echo $display_img; ?>" style="width:50px; border-radius:5px;"></td>
                                 <td><?php echo $p['name']; ?></td>
                                 <td><?php echo $p['category_name']; ?></td>
                                 <td><?php echo formatPrice($p['price']); ?></td>

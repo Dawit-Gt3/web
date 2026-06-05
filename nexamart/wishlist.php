@@ -46,9 +46,13 @@ $wishlist = $stmt->fetchAll();
             </div>
         <?php else: ?>
             <div class="product-grid" style="margin-top: 30px; display:grid; grid-template-columns: repeat(4, 1fr); gap: 25px;">
-                <?php foreach ($wishlist as $p): ?>
+                <?php foreach ($wishlist as $p):
+                    $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
+                    $img_stmt->execute([$p['id']]);
+                    $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+                ?>
                     <div class="product-card glass" data-aos="fade-up">
-                        <img src="images/products/<?php echo $p['sku']; ?>_1.jpg" style="width:100%; border-radius:15px; margin-bottom:15px;">
+                        <img src="<?php echo $p_img; ?>" style="width:100%; border-radius:15px; margin-bottom:15px;">
                         <h4><?php echo $p['name']; ?></h4>
                         <p class="text-primary"><?php echo formatPrice($p['price']); ?></p>
                         <div style="display:flex; gap:10px; margin-top:15px;">

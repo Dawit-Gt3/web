@@ -9,8 +9,13 @@ $p = $stmt->fetch();
 
 if (!$p) exit('Product not found');
 ?>
+<?php
+$img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
+$img_stmt->execute([$p['id']]);
+$p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
+?>
 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
-    <img src="images/products/<?php echo $p['sku']; ?>_1.jpg" style="width:100%; border-radius:15px;">
+    <img src="<?php echo $p_img; ?>" style="width:100%; border-radius:15px;">
     <div>
         <h2><?php echo $p['name']; ?></h2>
         <h3 style="color:var(--primary); margin:15px 0;"><?php echo formatPrice($p['price']); ?></h3>

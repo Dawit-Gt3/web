@@ -127,7 +127,7 @@ $categories = $pdo->query("SELECT * FROM categories")->fetchAll();
                     <?php foreach ($products as $p):
                         $img_stmt = $pdo->prepare("SELECT image_url FROM product_images WHERE product_id = ? LIMIT 1");
                         $img_stmt->execute([$p['id']]);
-                        $p_img = $img_stmt->fetchColumn() ?: 'https://via.placeholder.com/400';
+                        $p_img = $img_stmt->fetchColumn() ?: 'assets/images/no-image.png';
                     ?>
                         <div class="product-card glass" data-aos="fade-up">
                             <?php if ($p['discount_price']): ?>

@@ -131,7 +131,7 @@ $recommendations = $stmt->fetchAll();
     <div class="container">
         <div class="product-grid">
             <div class="product-gallery" data-aos="fade-right">
-                <img src="<?php echo !empty($images) ? $images[0]['image_url'] : 'https://via.placeholder.com/400'; ?>" id="main-product-img" class="main-img" alt="<?php echo $product['name']; ?>">
+                <img src="<?php echo !empty($images) ? $images[0]['image_url'] : 'assets/images/no-image.png'; ?>" id="main-product-img" class="main-img" alt="<?php echo $product['name']; ?>">
                 <div class="thumb-grid">
                     <?php foreach ($images as $img): ?>
                         <img src="<?php echo $img['image_url']; ?>" onclick="document.getElementById('main-product-img').src=this.src">
