@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise For You ❤️</title>
+    <link rel="stylesheet" href="surprise.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@700&family=Fredoka:wght@400;500;600&family=Poppins:wght@300;400;500;600&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Particle & Flower Burst Canvas Overlay -->
+    <canvas id="effectsCanvas"></canvas>
+
+    <!-- Mini Vinyl Player & Record Shelf Widget -->
+    <div class="vinyl-widget" id="vinylWidget">
+        <div class="vinyl-player-card">
+            <div class="turntable">
+                <div class="platter">
+                    <div class="record" id="vinylRecord">
+                        <div class="record-grooves"></div>
+                        <div class="record-label" id="recordLabel">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="tone-arm" id="toneArm">
+                    <div class="arm-base"></div>
+                    <div class="arm-rod"></div>
+                    <div class="cartridge"></div>
+                </div>
+            </div>
+            <div class="player-info">
+                <div class="track-title" id="trackTitle">Select a Song</div>
+                <div class="track-artist" id="trackArtist">Vinyl Player</div>
+                <div class="player-controls">
+                    <button class="ctrl-btn" id="prevTrackBtn" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+                    <button class="ctrl-btn play-btn" id="playPauseBtn" title="Play/Pause"><i class="fa-solid fa-play" id="playIcon"></i></button>
+                    <button class="ctrl-btn" id="nextTrackBtn" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+                    <button class="ctrl-btn shelf-toggle-btn" id="shelfToggleBtn" title="Vinyl Shelf"><i class="fa-solid fa-compact-disc"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vinyl Record Shelf Drawer -->
+        <div class="vinyl-shelf-popup hidden" id="vinylShelf">
+            <div class="shelf-header">
+                <span><i class="fa-solid fa-record-vinyl"></i> Your Record Collection</span>
+                <button class="close-shelf-btn" id="closeShelfBtn">&times;</button>
+            </div>
+            <div class="shelf-grid" id="shelfGrid">
+                <!-- Dynamically filled from config.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Audio Player -->
+    <audio id="audioPlayer" preload="auto"></audio>
+
+    <!-- Rocket Transition Container -->
+    <div class="rocket-container hidden" id="rocketContainer">
+        <div class="rocket-wrapper">
+            <div class="paper-fold-anim" id="paperFold">
+                <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <div class="rocket-ship">
+                <div class="rocket-body">
+                    <div class="window"></div>
+                    <div class="fin fin-left"></div>
+                    <div class="fin fin-right"></div>
+                    <div class="exhaust-flame"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SCENE CONTAINER -->
+    <main class="scene-container">
+
+        <!-- ================= SCENE 1: EARTH ================= -->
+        <section class="scene active" id="sceneEarth">
+            <div class="sky-elements">
+                <div class="cloud cloud1"></div>
+                <div class="cloud cloud2"></div>
+                <div class="cloud cloud3"></div>
+                <div class="floating-heart heart1">❤️</div>
+                <div class="floating-heart heart2">💖</div>
+                <div class="floating-heart heart3">💕</div>
+            </div>
+
+            <div class="earth-content">
+                <div class="panda-and-box" id="pandaBoxGroup">
+                    <!-- Cute SVG Mini Panda -->
+                    <div class="mini-panda-wrapper">
+                        <div class="speech-bubble" id="pandaBubble">Hi cutie! I have a secret box for you... Open it! 🐼❤️</div>
+                        <div class="mini-panda">
+                            <div class="panda-ears">
+                                <div class="ear left"></div>
+                                <div class="ear right"></div>
+                            </div>
+                            <div class="panda-head">
+                                <div class="eye-patch left"><div class="pupil"></div></div>
+                                <div class="eye-patch right"><div class="pupil"></div></div>
+                                <div class="nose"></div>
+                                <div class="blush left"></div>
+                                <div class="blush right"></div>
+                                <div class="mouth"></div>
+                            </div>
+                            <div class="panda-body">
+                                <div class="belly"></div>
+                                <div class="paws-front">
+                                    <div class="paw left"></div>
+                                    <div class="paw right"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Heart Lock Box -->
+                    <div class="treasure-box-card" id="treasureBoxCard">
+                        <div class="box-header">
+                            <div class="heart-lock-icon"><i class="fa-solid fa-lock" id="lockIcon"></i></div>
+                            <h2>Locked Secret Box</h2>
+                            <p>Enter your details to unlock the love note!</p>
+                        </div>
+                        <div class="lock-form">
+                            <div class="input-group">
+                                <label for="nameInput"><i class="fa-solid fa-user"></i> Your Name:</label>
+                                <input type="text" id="nameInput" placeholder="Enter your name..." autocomplete="off">
+                            </div>
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-heart"></i> Passcode Combination:</label>
+                                <div class="combo-lock" id="comboLock">
+                                    <div class="dial-digit" data-val="0"><button class="dial-up"><i class="fa-solid fa-chevron-up"></i></button><span class="digit-display">0</span><button class="dial-down"><i class="fa-solid fa-chevron-down"></i></button></div>
+                                    <div class="dial-digit" data-val="0"><button class="dial-up"><i class="fa-solid fa-chevron-up"></i></button><span class="digit-display">0</span><button class="dial-down"><i class="fa-solid fa-chevron-down"></i></button></div>
+                                    <div class="dial-digit" data-val="0"><button class="dial-up"><i class="fa-solid fa-chevron-up"></i></button><span class="digit-display">0</span><button class="dial-down"><i class="fa-solid fa-chevron-down"></i></button></div>
+                                    <div class="dial-digit" data-val="0"><button class="dial-up"><i class="fa-solid fa-chevron-up"></i></button><span class="digit-display">0</span><button class="dial-down"><i class="fa-solid fa-chevron-down"></i></button></div>
+                                </div>
+                            </div>
+                            <div class="error-msg hidden" id="lockErrorMsg">Incorrect name or passcode! Try again ❤️</div>
+                            <button class="unlock-btn" id="unlockBtn">
+                                <span>Unlock Heart Box</span> <i class="fa-solid fa-key"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unlocked Letter 1 Container (Revealed after flower blast) -->
+                <div class="letter-stage hidden" id="stageLetter1">
+                    <!-- Horizontal Photo Carousel -->
+                    <div class="photo-carousel-wrapper">
+                        <div class="carousel-title"><i class="fa-solid fa-images"></i> Our Special Moments</div>
+                        <div class="photo-track" id="photoTrack">
+                            <!-- Dynamically loaded from config.js -->
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Romantic Letter 1 -->
+                    <div class="scroll-letter-container">
+                        <div class="letter-paper">
+                            <div class="letter-corner top-left">🌸</div>
+                            <div class="letter-corner top-right">🌸</div>
+                            <div class="letter-header">
+                                <h1 id="letter1Title">To My Dearest Love,</h1>
+                                <div class="letter-subtitle" id="letter1Subtitle">A little surprise made just for you...</div>
+                            </div>
+                            <div class="letter-body" id="letter1Body">
+                                <!-- Paragraphs populated from config.js -->
+                            </div>
+                            <div class="letter-footer">
+                                <div class="signature" id="letter1Signature">With all my love forever,</div>
+                                <button class="next-scene-btn" id="btnToMoon">
+                                    <span>Fly To The Moon</span> <i class="fa-solid fa-rocket"></i>
+                                </button>
+                            </div>
+                            <div class="letter-corner bottom-left">🌸</div>
+                            <div class="letter-corner bottom-right">🌸</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="earth-ground">
+                <div class="grass-hills"></div>
+            </div>
+        </section>
+
+
+        <!-- ================= SCENE 2: THE MOON ================= -->
+        <section class="scene" id="sceneMoon">
+            <div class="moon-sky">
+                <div class="distant-earth"></div>
+                <div class="stars-bg"></div>
+            </div>
+
+            <div class="moon-content">
+                <div class="moon-box-card" id="moonBoxCard">
+                    <div class="lunar-box-graphic">
+                        <div class="box-lid">🎁</div>
+                        <div class="box-body">🌙</div>
+                    </div>
+                    <h2>A Moonlit Message For You</h2>
+                    <p>Click below to open the lunar treasure box!</p>
+                    <button class="open-lunar-btn" id="openLunarBtn">
+                        <i class="fa-solid fa-box-open"></i> Open Moon Box
+                    </button>
+                </div>
+
+                <!-- Unlocked Letter 2 -->
+                <div class="letter-stage hidden" id="stageLetter2">
+                    <div class="scroll-letter-container moon-theme">
+                        <div class="letter-paper moon-paper">
+                            <div class="letter-corner top-left">✨</div>
+                            <div class="letter-corner top-right">✨</div>
+                            <div class="letter-header">
+                                <h1 id="letter2Title">Under the Moonlit Stars...</h1>
+                                <div class="letter-subtitle" id="letter2Subtitle">We made it to the moon!</div>
+                            </div>
+                            <div class="letter-body" id="letter2Body">
+                                <!-- Paragraphs from config.js -->
+                            </div>
+                            <div class="letter-footer">
+                                <div class="signature" id="letter2Signature">Yours eternally,</div>
+                                <button class="next-scene-btn cosmic-btn" id="btnToUniverse">
+                                    <span>Fly To Center of Universe</span> <i class="fa-solid fa-meteor"></i>
+                                </button>
+                            </div>
+                            <div class="letter-corner bottom-left">✨</div>
+                            <div class="letter-corner bottom-right">✨</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="moon-surface">
+                <div class="crater c1"></div>
+                <div class="crater c2"></div>
+                <div class="crater c3"></div>
+            </div>
+        </section>
+
+
+        <!-- ================= SCENE 3: CENTER OF THE UNIVERSE ================= -->
+        <section class="scene" id="sceneUniverse">
+            <div class="deep-space-bg">
+                <div class="nebula-bg"></div>
+                <div class="glowing-heart-nebula">
+                    <div class="heart-shape"></div>
+                </div>
+            </div>
+
+            <div class="universe-content">
+                <div class="universe-card">
+                    <div class="sparkle-icon">💖</div>
+                    <h1 id="universeTitle">At the Center of My Universe</h1>
+                    <h3 id="universeSubtitle">You are my entire world ❤️</h3>
+                    <p class="universe-text" id="universeText">
+                        In a galaxy of billions of stars, my heart will always find its way to you.
+                    </p>
+                    <div class="universe-interactive">
+                        <div class="heart-pulse-box">
+                            <i class="fa-solid fa-heart giant-beating-heart"></i>
+                        </div>
+                        <button class="replay-btn" id="replayBtn">
+                            <i class="fa-solid fa-rotate-left"></i> Relive Our Journey
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Configuration Script & App Logic -->
+    <script src="config.js"></script>
+    <script src="surprise.js"></script>
+</body>
+</html>
