@@ -3,47 +3,47 @@
 
 const CONFIG = {
     // Girlfriend's Details & Passcode
-    targetName: "My Love", // Name required for login (case-insensitive check or friendly welcome)
+    targetName: "My Love", // Name required for login (case-insensitive check)
     passcode: "1234",     // Heart lock combination code (e.g. 4 digits)
 
-    // Music & Vinyl Shelf Settings
+    // Music & Vinyl Shelf Settings (Stored locally in assets/music/ and assets/images/)
     playlist: [
         {
             title: "Golden Hour",
             artist: "JVKE",
-            cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=300&q=80",
+            cover: "assets/images/cover1.jpg",
             audio: "assets/music/song1.mp3" // Local MP3 file path
         },
         {
             title: "Lover",
             artist: "Taylor Swift",
-            cover: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=300&q=80",
-            audio: "assets/music/song2.mp3"
+            cover: "assets/images/cover2.jpg",
+            audio: "assets/music/song2.mp3" // Local MP3 file path
         },
         {
             title: "Perfect",
             artist: "Ed Sheeran",
-            cover: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=300&q=80",
-            audio: "assets/music/song3.mp3"
+            cover: "assets/images/cover3.jpg",
+            audio: "assets/music/song3.mp3" // Local MP3 file path
         }
     ],
 
-    // Photos for the Horizontal Carousel above Letter 1
+    // Photos for the Horizontal Carousel above Letter 1 (Stored locally in assets/images/)
     photos: [
         {
-            url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80",
+            url: "assets/images/photo1.jpg",
             caption: "Our first date together ❤️"
         },
         {
-            url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+            url: "assets/images/photo2.jpg",
             caption: "Unforgettable memories ✨"
         },
         {
-            url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80",
+            url: "assets/images/photo3.jpg",
             caption: "My favorite smile 😊"
         },
         {
-            url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
+            url: "assets/images/photo4.jpg",
             caption: "Forever & Always 💕"
         }
     ],
@@ -55,7 +55,7 @@ const CONFIG = {
         paragraphs: [
             "From the moment you entered my life, everything became brighter, warmer, and so much sweeter. Your smile lights up my world in ways words can hardly express.",
             "I wanted to create this special journey just for you to remind you how deeply loved and cherished you are every single day.",
-            "Every shared moment, every laugh, and every quiet quiet memory we've made together is something I treasure with all my heart.",
+            "Every shared moment, every laugh, and every quiet memory we've made together is something I treasure with all my heart.",
             "Scroll through our precious memories above, and when you are ready, let's take off on an adventure to the stars together!"
         ],
         signature: "With all my love forever,"
