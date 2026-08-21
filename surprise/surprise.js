@@ -9,6 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const canvas = document.getElementById("effectsCanvas");
     const ctx = canvas.getContext("2d");
 
+    // Flight Overlay Elements
+    const flightOverlay = document.getElementById("flightOverlay");
+    const travelStatusMsg = document.getElementById("travelStatusMsg");
+    const leavingPlanet = document.getElementById("leavingPlanet");
+    const approachingPlanet = document.getElementById("approachingPlanet");
+
     // Audio & Vinyl Elements
     const audioPlayer = document.getElementById("audioPlayer");
     const playPauseBtn = document.getElementById("playPauseBtn");
@@ -34,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lockErrorMsg = document.getElementById("lockErrorMsg");
     const lockIcon = document.getElementById("lockIcon");
     const stageLetter1 = document.getElementById("stageLetter1");
-    const photoTrack = document.getElementById("photoTrack");
+    const carousel3d = document.getElementById("carousel3d");
 
     // Letters & Content
     const letter1Title = document.getElementById("letter1Title");
@@ -63,12 +69,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnToUniverse = document.getElementById("btnToUniverse");
     const replayBtn = document.getElementById("replayBtn");
 
-    const rocketContainer = document.getElementById("rocketContainer");
-
     let currentTrackIndex = 0;
     let isPlaying = false;
     let particles = [];
     let animFrameId = null;
+    let carouselAngle = 0;
+    let carouselInterval = null;
 
     // Canvas Resize Setup
     function resizeCanvas() {
@@ -102,18 +108,19 @@ document.addEventListener("DOMContentLoaded", () => {
             loadTrack(0);
         }
 
-        // Populate Photos Carousel
-        photoTrack.innerHTML = "";
+        // Populate Borderless 3D Circular Revolving Carousel
+        carousel3d.innerHTML = "";
         if (CONFIG.photos && CONFIG.photos.length > 0) {
-            CONFIG.photos.forEach(photo => {
+            CONFIG.photos.forEach((photo, idx) => {
                 const card = document.createElement("div");
-                card.className = "photo-card";
+                card.className = "revolving-photo-card";
                 card.innerHTML = `
                     <img src="${photo.url}" alt="Memory">
                     <div class="photo-caption">${photo.caption}</div>
                 `;
-                photoTrack.appendChild(card);
+                carousel3d.appendChild(card);
             });
+            start3DCarouselRotation();
         }
 
         // Populate Letter 1
@@ -146,7 +153,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ----------------------------------------------------------------------
-    // 3. Audio & Vinyl Player Controls
+    // 3. Smooth Circular Revolving Photo Carousel
+    // ----------------------------------------------------------------------
+    function start3DCarouselRotation() {
+        const cards = carousel3d.querySelectorAll(".revolving-photo-card");
+        const count = cards.length;
+        if (count === 0) return;
+
+        const radius = 180; // Circular orbital radius
+
+        function updatePositions() {
+            carouselAngle += 0.008; // Continuous smooth rotation
+            cards.forEach((card, i) => {
+                const angle = carouselAngle + (i * (2 * Math.PI / count));
+                const x = Math.sin(angle) * radius;
+                const z = Math.cos(angle) * radius;
+                const scale = (z + radius) / (2 * radius) * 0.4 + 0.7; // Depth scaling
+                const opacity = (z + radius) / (2 * radius) * 0.5 + 0.5;
+
+                card.style.transform = `translateX(${x}px) translateZ(${z}px) scale(${scale})`;
+                card.style.zIndex = Math.round(z + radius);
+                card.style.opacity = opacity;
+            });
+            requestAnimationFrame(updatePositions);
+        }
+
+        updatePositions();
+    }
+
+
+    // ----------------------------------------------------------------------
+    // 4. Audio & Vinyl Player Controls
     // ----------------------------------------------------------------------
     function loadTrack(index) {
         if (!CONFIG.playlist || CONFIG.playlist.length === 0) return;
@@ -224,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ----------------------------------------------------------------------
-    // 4. Heart Combination Lock Logic
+    // 5. Heart Combination Lock Logic
     // ----------------------------------------------------------------------
     dialDigits.forEach(digit => {
         const upBtn = digit.querySelector(".dial-up");
@@ -265,12 +302,11 @@ document.addEventListener("DOMContentLoaded", () => {
             lockIcon.className = "fa-solid fa-lock-open";
             lockIcon.style.color = "#2ecc71";
 
-            // Start romantic background music if not playing yet
             if (!isPlaying) {
                 playTrack();
             }
 
-            // Trigger Flower Explosion!
+            // Trigger Massive Non-Laggy Flower Explosion!
             triggerFlowerBlast();
 
             // Transition from Box -> Letter 1
@@ -283,7 +319,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }, 800);
         } else {
             lockErrorMsg.classList.remove("hidden");
-            // Shake effect on card
             const boxCard = document.getElementById("treasureBoxCard");
             boxCard.style.animation = "shake 0.4s ease";
             setTimeout(() => { boxCard.style.animation = ""; }, 400);
@@ -292,41 +327,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ----------------------------------------------------------------------
-    // 5. Flower Blast & Particle Canvas Animation
+    // 6. HIGH-PERFORMANCE FLOWER EXPLOSION CANVAS
     // ----------------------------------------------------------------------
-    class FlowerParticle {
+    // Pre-render flower sprites onto offscreen canvases for silky smooth 60fps rendering!
+    const flowerSymbols = ["🌸", "🌹", "🌷", "🌺", "💖", "✨", "💕", "🌻", "💐"];
+    const flowerSprites = flowerSymbols.map(symbol => {
+        const spriteCanvas = document.createElement("canvas");
+        spriteCanvas.width = 48;
+        spriteCanvas.height = 48;
+        const sCtx = spriteCanvas.getContext("2d");
+        sCtx.font = "32px serif";
+        sCtx.textAlign = "center";
+        sCtx.textBaseline = "middle";
+        sCtx.fillText(symbol, 24, 24);
+        return spriteCanvas;
+    });
+
+    class FastFlowerParticle {
         constructor(x, y) {
             this.x = x;
             this.y = y;
             const angle = Math.random() * Math.PI * 2;
-            const speed = Math.random() * 8 + 4;
+            const speed = Math.random() * 12 + 5;
             this.vx = Math.cos(angle) * speed;
-            this.vy = Math.sin(angle) * speed - 2;
-            this.size = Math.random() * 18 + 12;
+            this.vy = Math.sin(angle) * speed - 3;
+            this.sprite = flowerSprites[Math.floor(Math.random() * flowerSprites.length)];
+            this.scale = Math.random() * 0.7 + 0.6;
             this.alpha = 1;
-            this.decay = Math.random() * 0.015 + 0.008;
-            this.rotation = Math.random() * 360;
-            this.spin = (Math.random() - 0.5) * 6;
-            this.symbol = ["🌸", "🌹", "🌷", "🌺", "💖", "✨", "💕"][Math.floor(Math.random() * 7)];
+            this.decay = Math.random() * 0.012 + 0.005;
+            this.rotation = Math.random() * Math.PI * 2;
+            this.spin = (Math.random() - 0.5) * 0.1;
         }
 
         update() {
             this.x += this.vx;
             this.y += this.vy;
-            this.vy += 0.05; // Gravity
+            this.vy += 0.08; // Gravity
+            this.vx *= 0.98; // Air resistance
             this.alpha -= this.decay;
             this.rotation += this.spin;
         }
 
         draw(ctx) {
+            if (this.alpha <= 0) return;
             ctx.save();
-            ctx.globalAlpha = Math.max(0, this.alpha);
+            ctx.globalAlpha = this.alpha;
             ctx.translate(this.x, this.y);
-            ctx.rotate((this.rotation * Math.PI) / 180);
-            ctx.font = `${this.size}px serif`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(this.symbol, 0, 0);
+            ctx.rotate(this.rotation);
+            ctx.scale(this.scale, this.scale);
+            ctx.drawImage(this.sprite, -24, -24);
             ctx.restore();
         }
     }
@@ -336,8 +385,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
 
-        for (let i = 0; i < 140; i++) {
-            particles.push(new FlowerParticle(centerX, centerY));
+        // Generate 250 high performance flower particles
+        for (let i = 0; i < 250; i++) {
+            particles.push(new FastFlowerParticle(centerX, centerY));
         }
 
         if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -346,13 +396,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function animateParticles() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach((p, idx) => {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
             p.update();
             p.draw(ctx);
             if (p.alpha <= 0) {
-                particles.splice(idx, 1);
+                particles.splice(i, 1);
             }
-        });
+        }
 
         if (particles.length > 0) {
             animFrameId = requestAnimationFrame(animateParticles);
@@ -361,33 +412,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ----------------------------------------------------------------------
-    // 6. Scene Transitions via Animated Rocket Launch
+    // 7. REALISTIC SPACE TRAVEL SCENE TRANSITION
     // ----------------------------------------------------------------------
-    function launchRocketTransition(fromScene, toScene, onComplete) {
-        rocketContainer.classList.remove("hidden");
-        const rocketWrapper = rocketContainer.querySelector(".rocket-wrapper");
-        rocketWrapper.classList.add("launching");
+    function runSpaceFlight(destinationName, leavingStyle, approachingStyle, onArrival) {
+        flightOverlay.classList.remove("hidden");
+        flightOverlay.style.opacity = "1";
 
+        leavingPlanet.style.background = leavingStyle;
+        leavingPlanet.style.transform = "translateX(-50%) scale(1)";
+
+        approachingPlanet.style.background = approachingStyle;
+        approachingPlanet.style.opacity = "0";
+        approachingPlanet.style.transform = "translateX(-50%) scale(0.3)";
+
+        travelStatusMsg.textContent = `Escaping Earth's atmosphere... 🚀`;
+
+        // Step 1: Blast off & leave planet
         setTimeout(() => {
-            fromScene.classList.remove("active");
-            toScene.classList.add("active");
-            if (onComplete) onComplete();
+            leavingPlanet.style.transform = "translateX(-50%) scale(0.1)";
+            travelStatusMsg.textContent = `Flying through deep space towards ${destinationName}... ✨`;
         }, 1200);
 
+        // Step 2: Approach destination planet
         setTimeout(() => {
-            rocketWrapper.classList.remove("launching");
-            rocketContainer.classList.add("hidden");
-        }, 2500);
+            approachingPlanet.style.opacity = "1";
+            approachingPlanet.style.transform = "translateX(-50%) scale(1.4)";
+            travelStatusMsg.textContent = `Approaching ${destinationName}! 🪐`;
+        }, 3000);
+
+        // Step 3: Complete arrival & fade back into scene
+        setTimeout(() => {
+            flightOverlay.style.opacity = "0";
+            setTimeout(() => {
+                flightOverlay.classList.add("hidden");
+                if (onArrival) onArrival();
+            }, 800);
+        }, 4500);
     }
 
-    // Button: Earth -> Moon
+    // Button: Earth -> Moon Flight Journey
     btnToMoon.addEventListener("click", () => {
-        launchRocketTransition(sceneEarth, sceneMoon, () => {
-            // Reset lunar box
-            moonBoxCard.style.display = "block";
-            moonBoxCard.classList.remove("fade-out");
-            stageLetter2.classList.add("hidden");
-        });
+        sceneEarth.classList.remove("active");
+        runSpaceFlight(
+            "the Moon 🌙",
+            "radial-gradient(circle at 50% 20%, #a1c4fd, #56ab2f)", // Earth colors
+            "radial-gradient(circle at 40% 40%, #e0e6ed, #95a5a6)", // Moon colors
+            () => {
+                sceneMoon.classList.add("active");
+                moonBoxCard.style.display = "block";
+                moonBoxCard.classList.remove("fade-out");
+                stageLetter2.classList.add("hidden");
+            }
+        );
     });
 
     // Button: Open Moon Box
@@ -400,11 +476,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 500);
     });
 
-    // Button: Moon -> Center of Universe
+    // Button: Moon -> Center of Universe Flight Journey
     btnToUniverse.addEventListener("click", () => {
-        launchRocketTransition(sceneMoon, sceneUniverse, () => {
-            triggerFlowerBlast();
-        });
+        sceneMoon.classList.remove("active");
+        runSpaceFlight(
+            "the Center of the Universe 💖",
+            "radial-gradient(circle at 40% 40%, #e0e6ed, #95a5a6)", // Moon colors
+            "radial-gradient(circle at 50% 50%, #ff758c, #8a2be2)", // Heart Nebula colors
+            () => {
+                sceneUniverse.classList.add("active");
+                triggerFlowerBlast();
+            }
+        );
     });
 
     // Replay Button: Reset back to Scene 1

@@ -17,6 +17,26 @@
     <!-- Particle & Flower Burst Canvas Overlay -->
     <canvas id="effectsCanvas"></canvas>
 
+    <!-- Fullscreen Dedicated Space Flight Overlay Scene -->
+    <div class="flight-scene-overlay hidden" id="flightOverlay">
+        <div class="space-travel-bg">
+            <div class="warp-stars"></div>
+            <div class="leaving-planet" id="leavingPlanet"></div>
+            <div class="approaching-planet" id="approachingPlanet"></div>
+        </div>
+        <div class="travel-rocket">
+            <div class="rocket-ship-lg">
+                <div class="rocket-body">
+                    <div class="window"></div>
+                    <div class="fin fin-left"></div>
+                    <div class="fin fin-right"></div>
+                    <div class="exhaust-flame-lg"></div>
+                </div>
+            </div>
+            <div class="travel-status-msg" id="travelStatusMsg">Escaping Earth's atmosphere... 🚀</div>
+        </div>
+    </div>
+
     <!-- Mini Vinyl Player & Record Shelf Widget -->
     <div class="vinyl-widget" id="vinylWidget">
         <div class="vinyl-player-card">
@@ -61,23 +81,6 @@
 
     <!-- Hidden Audio Player -->
     <audio id="audioPlayer" preload="auto"></audio>
-
-    <!-- Rocket Transition Container -->
-    <div class="rocket-container hidden" id="rocketContainer">
-        <div class="rocket-wrapper">
-            <div class="paper-fold-anim" id="paperFold">
-                <i class="fa-solid fa-envelope-open-text"></i>
-            </div>
-            <div class="rocket-ship">
-                <div class="rocket-body">
-                    <div class="window"></div>
-                    <div class="fin fin-left"></div>
-                    <div class="fin fin-right"></div>
-                    <div class="exhaust-flame"></div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- MAIN SCENE CONTAINER -->
     <main class="scene-container">
@@ -152,11 +155,10 @@
 
                 <!-- Unlocked Letter 1 Container (Revealed after flower blast) -->
                 <div class="letter-stage hidden" id="stageLetter1">
-                    <!-- Horizontal Photo Carousel -->
-                    <div class="photo-carousel-wrapper">
-                        <div class="carousel-title"><i class="fa-solid fa-images"></i> Our Special Moments</div>
-                        <div class="photo-track" id="photoTrack">
-                            <!-- Dynamically loaded from config.js -->
+                    <!-- Circular Revolving Photo Carousel (Border Removed) -->
+                    <div class="photo-carousel-wrapper-seamless">
+                        <div class="carousel-3d-container" id="carousel3d">
+                            <!-- Populated dynamically with revolving items -->
                         </div>
                     </div>
 
@@ -175,7 +177,7 @@
                             <div class="letter-footer">
                                 <div class="signature" id="letter1Signature">With all my love forever,</div>
                                 <button class="next-scene-btn" id="btnToMoon">
-                                    <span>Fly To The Moon</span> <i class="fa-solid fa-rocket"></i>
+                                    <span>Launch Rocket To The Moon</span> <i class="fa-solid fa-rocket"></i>
                                 </button>
                             </div>
                             <div class="letter-corner bottom-left">🌸</div>
@@ -249,8 +251,8 @@
         <section class="scene" id="sceneUniverse">
             <div class="deep-space-bg">
                 <div class="nebula-bg"></div>
-                <div class="glowing-heart-nebula">
-                    <div class="heart-shape"></div>
+                <div class="glowing-giant-heart-universe">
+                    <div class="giant-heart-svg">❤️</div>
                 </div>
             </div>
 
